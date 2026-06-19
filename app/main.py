@@ -1,25 +1,18 @@
-from db.db import SessionLocal
+from fastapi import FastAPI
 
-from db.crud import get_categories
-from db.crud import get_books
+from app.api.books import router as books_router
+from app.api.categories import router as categories_router
 
-session = SessionLocal()
 
-print("Categories:")
+app = FastAPI()
 
-for category in get_categories(session):
-    print(category.id, category.title)
 
-print()
+app.include_router(categories_router)
+app.include_router(books_router)
 
-print("Books:")
 
-for book in get_books(session):
-    print(
-        book.id,
-        book.title,
-        book.price,
-        book.category.title
-    )
-
-session.close()
+@app.get("/health")
+def health():
+    return {
+        "status": "ok"
+    }
